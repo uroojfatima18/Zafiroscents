@@ -14,9 +14,24 @@ export interface CartItem {
   quantity: number
 }
 
+export interface CartToastPayload {
+  id: number
+  productName: string
+  productImage: string
+  sizeMl: number
+  price: number
+  quantity: number
+}
+
 interface CartStore {
   items: CartItem[]
-  addItem: (item: CartItem) => void
+  isDrawerOpen: boolean
+  toast: CartToastPayload | null
+  openDrawer: () => void
+  closeDrawer: () => void
+  toggleDrawer: () => void
+  dismissToast: () => void
+  addItem: (item: CartItem, options?: { openDrawer?: boolean; showToast?: boolean }) => void
   removeItem: (productVariantId: string) => void
   updateQuantity: (productVariantId: string, quantity: number) => void
   clearCart: () => void
@@ -28,22 +43,44 @@ export const useCartStore = create<CartStore>()(
   persist(
     (set, get) => ({
       items: [],
+      isDrawerOpen: false,
+      toast: null,
 
-      addItem: (newItem) => {
+      openDrawer: () => set({ isDrawerOpen: true, toast: null }),
+      closeDrawer: () => set({ isDrawerOpen: false }),
+      toggleDrawer: () => set((state) => ({ isDrawerOpen: !state.isDrawerOpen, toast: null })),
+      dismissToast: () => set({ toast: null }),
+
+      addItem: (newItem, options) => {
+        const shouldOpenDrawer = options?.openDrawer ?? false
+        const shouldShowToast = options?.showToast ?? !shouldOpenDrawer
+
         set((state) => {
           const existing = state.items.find(
             (i) => i.productVariantId === newItem.productVariantId,
           )
-          if (existing) {
-            return {
-              items: state.items.map((i) =>
+          const nextItems = existing
+            ? state.items.map((i) =>
                 i.productVariantId === newItem.productVariantId
                   ? { ...i, quantity: i.quantity + newItem.quantity }
                   : i,
-              ),
-            }
+              )
+            : [...state.items, newItem]
+
+          return {
+            items: nextItems,
+            isDrawerOpen: shouldOpenDrawer ? true : state.isDrawerOpen,
+            toast: shouldShowToast
+              ? {
+                  id: Date.now(),
+                  productName: newItem.productName,
+                  productImage: newItem.productImage,
+                  sizeMl: newItem.sizeMl,
+                  price: newItem.price,
+                  quantity: newItem.quantity,
+                }
+              : null,
           }
-          return { items: [...state.items, newItem] }
         })
       },
 
@@ -74,6 +111,7 @@ export const useCartStore = create<CartStore>()(
     }),
     {
       name: 'zafiro-cart',
+      partialize: (state) => ({ items: state.items }),
     },
   ),
 )

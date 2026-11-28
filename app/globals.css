@@ -41,31 +41,41 @@
 
 /* ─── CSS Custom Properties (Peach, Beige & White Palette) ────────────────── */
 :root {
-  --bg:          #F5EBE1;
-  --bg-surface:  #FFFFFF;
-  --bg-subtle:   #EDE0D2;
-  --bg-peach:    #E29A73;
+  --bg:           #F5EBE1;
+  --bg-surface:   #FFFFFF;
+  --bg-subtle:    #EDE0D2;
+  --bg-peach:     #E29A73;
   --bg-peach-light:#FBF3EC;
-  --text:        #2D1F17;
-  --text-muted:  #7D6556;
-  --accent:      #C36F43;
-  --accent-hover:#A8572D;
-  --border:      rgba(150, 83, 53, 0.14);
-  --shadow:      0 12px 36px rgba(120, 60, 30, 0.08);
+  --text:         #2D1F17;
+  --text-muted:   #7D6556;
+  --accent:       #C36F43;
+  --accent-hover: #A8572D;
+  --border:       rgba(150, 83, 53, 0.14);
+  --border-strong:rgba(150, 83, 53, 0.26);
+  --shadow:       0 12px 36px rgba(120, 60, 30, 0.08);
+  --shadow-card:  0 10px 30px -10px rgba(45, 31, 23, 0.08), 0 2px 8px rgba(150, 83, 53, 0.05);
+  --shadow-elevated: 0 24px 60px -16px rgba(35, 16, 8, 0.18), 0 4px 16px rgba(150, 83, 53, 0.08);
+  --glass-bg:     rgba(253, 251, 247, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.55);
 }
 
 .dark {
-  --bg:          #1F1611;
-  --bg-surface:  #2C1F18;
-  --bg-subtle:   #392921;
-  --bg-peach:    #C36F43;
+  --bg:           #1F1611;
+  --bg-surface:   #2C1F18;
+  --bg-subtle:    #392921;
+  --bg-peach:     #C36F43;
   --bg-peach-light:#2A1C15;
-  --text:        #FAF3EC;
-  --text-muted:  #B59E90;
-  --accent:      #E29A73;
-  --accent-hover:#F0B18E;
-  --border:      rgba(242, 177, 142, 0.16);
-  --shadow:      0 12px 40px rgba(0, 0, 0, 0.6);
+  --text:         #FAF3EC;
+  --text-muted:   #B59E90;
+  --accent:       #E29A73;
+  --accent-hover: #F0B18E;
+  --border:       rgba(242, 177, 142, 0.16);
+  --border-strong:rgba(242, 177, 142, 0.30);
+  --shadow:       0 12px 40px rgba(0, 0, 0, 0.6);
+  --shadow-card:  0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-elevated: 0 24px 60px rgba(0, 0, 0, 0.65);
+  --glass-bg:     rgba(31, 22, 17, 0.8);
+  --glass-border: rgba(242, 177, 142, 0.18);
 }
 
 /* ─── Base ─────────────────────────────────────────────────────────────────── */
@@ -85,6 +95,7 @@ body {
   font-family: var(--font-sans);
   transition: background-color 0.3s ease, color 0.3s ease;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 /* ─── Typography ───────────────────────────────────────────────────────────── */
@@ -92,14 +103,14 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
   font-weight: 400;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 /* ─── Focus styles (WCAG AA) ───────────────────────────────────────────────── */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 /* ─── Scrollbar ────────────────────────────────────────────────────────────── */
@@ -109,8 +120,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb {
-  background: rgba(60, 48, 36, 0.2);
-  border-radius: 3px;
+  background: rgba(150, 83, 53, 0.25);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent);
@@ -131,6 +142,31 @@ h1, h2, h3, h4, h5, h6 {
 .text-muted    { color: var(--text-muted); }
 .border-theme  { border-color: var(--border); }
 
+/* Luxury Glass & Editorial Surface */
+.luxury-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+}
+
+.luxury-hairline {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(195, 111, 67, 0.35) 25%,
+    rgba(195, 111, 67, 0.35) 75%,
+    transparent 100%
+  );
+}
+
+/* Subtle paper grain overlay for haute-parfumerie depth */
+.atelier-grain {
+  background-image: radial-gradient(rgba(45, 31, 23, 0.045) 0.75px, transparent 0.75px);
+  background-size: 18px 18px;
+}
+
 /* ─── Animations ───────────────────────────────────────────────────────────── */
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(24px); }
@@ -147,11 +183,47 @@ h1, h2, h3, h4, h5, h6 {
   100% { background-position: 200% 0; }
 }
 
+@keyframes sheen-sweep {
+  0%   { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(240%) skewX(-18deg); }
+}
+
+@keyframes gentle-float {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-6px); }
+}
+
 .animate-fade-up {
-  animation: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .animate-fade-in {
   animation: fade-in 0.5s ease both;
+}
+.animate-float {
+  animation: gentle-float 5s ease-in-out infinite;
+}
+
+/* Luxury button light sheen on hover */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(253, 251, 247, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+.btn-sheen:hover::after {
+  animation: sheen-sweep 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Skeleton shimmer */
@@ -164,17 +236,19 @@ h1, h2, h3, h4, h5, h6 {
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 /* ─── Product card hover lift ──────────────────────────────────────────────── */
 .card-lift {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.3s ease;
 }
 .card-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-elevated);
 }
 
 /* ─── Gold gradient text ───────────────────────────────────────────────────── */
@@ -210,7 +284,7 @@ h1, h2, h3, h4, h5, h6 {
 @keyframes item-pop {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.75);
+    transform: translateY(18px) scale(0.96);
   }
   to {
     opacity: 1;
@@ -219,11 +293,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .stagger-item {
-  animation: item-pop 900ms ease-out both;
-  animation-delay: calc(var(--i) * 120ms);
+  animation: item-pop 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
 }
 
-/* Infinite Marquee Animation for Hero Dock */
+/* Infinite Marquee Animation */
 @keyframes marquee {
   0% {
     transform: translateX(0);
@@ -236,11 +310,38 @@ h1, h2, h3, h4, h5, h6 {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 25s linear infinite;
+  animation: marquee 34s linear infinite;
 }
 
-.animate-marquee:hover {
+.animate-marquee:hover,
+.animate-marquee:focus-within {
   animation-play-state: paused;
 }
 
+.animate-marquee-slow {
+  display: flex;
+  width: max-content;
+  animation: marquee 42s linear infinite;
+}
 
+.animate-marquee-slow:hover {
+  animation-play-state: paused;
+}
+
+/* ─── Reduced Motion Support (WCAG 2.2) ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .animate-marquee,
+  .animate-marquee-slow {
+    animation: none;
+  }
+}

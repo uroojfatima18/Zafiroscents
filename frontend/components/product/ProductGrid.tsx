@@ -1,4 +1,8 @@
+'use client'
+
+import { useState } from 'react'
 import { ProductCard } from './ProductCard'
+import { QuickViewModal, type QuickViewProduct } from './QuickViewModal'
 import { ProductGridSkeleton } from '@/components/ui/Skeleton'
 
 interface Variant {
@@ -14,8 +18,12 @@ interface Product {
   slug: string
   name: string
   category: string
+  description?: string
   images: string[]
   featured: boolean
+  notesTop?: string[]
+  notesHeart?: string[]
+  notesBase?: string[]
   variants: Variant[]
 }
 
@@ -25,7 +33,13 @@ interface ProductGridProps {
   emptyMessage?: string
 }
 
-export function ProductGrid({ products, loading, emptyMessage = 'No fragrances found.' }: ProductGridProps) {
+export function ProductGrid({
+  products,
+  loading,
+  emptyMessage = 'No fragrances found.',
+}: ProductGridProps) {
+  const [quickViewProduct, setQuickViewProduct] = useState<QuickViewProduct | null>(null)
+
   if (loading) return <ProductGridSkeleton />
 
   if (products.length === 0) {
@@ -43,12 +57,22 @@ export function ProductGrid({ products, loading, emptyMessage = 'No fragrances f
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-10">
-      {products.map((product, i) => (
-        <div key={product.id} className="stagger-item" style={{ '--i': i } as React.CSSProperties}>
-          <ProductCard {...product} />
-        </div>
-      ))}
-    </div>
+    <>
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 sm:gap-x-6 gap-y-10 sm:gap-y-12">
+        {products.map((product, i) => (
+          <ProductCard
+            key={product.id}
+            {...product}
+            index={i}
+            onQuickView={setQuickViewProduct}
+          />
+        ))}
+      </div>
+
+      <QuickViewModal
+        product={quickViewProduct}
+        onClose={() => setQuickViewProduct(null)}
+      />
+    </>
   )
 }

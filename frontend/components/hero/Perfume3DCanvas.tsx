@@ -15,7 +15,6 @@ export function Perfume3DCanvas({
   accentColor = '#D4AF37',
 }: Perfume3DCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null)
-  const [isHovered, setIsHovered] = useState(false)
   const [isInteracting, setIsInteracting] = useState(false)
 
   useEffect(() => {
@@ -369,40 +368,45 @@ export function Perfume3DCanvas({
 
     window.addEventListener('resize', handleResize)
 
+    // Respect prefers-reduced-motion
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
     // Animation Loop
     let animationFrameId: number
-    let clock = new THREE.Clock()
+    const clock = new THREE.Clock()
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate)
 
       const elapsedTime = clock.getElapsedTime()
 
-      // Smooth floating breathing motion
-      bottleGroup.position.y = Math.sin(elapsedTime * 1.5) * 0.12
+      if (!reducedMotion) {
+        // Smooth floating breathing motion
+        bottleGroup.position.y = Math.sin(elapsedTime * 1.4) * 0.1
 
-      // Gentle continuous ambient rotation if not dragging
-      if (!isDragging) {
-        targetRotationY += 0.002
+        // Gentle continuous ambient rotation if not dragging
+        if (!isDragging) {
+          targetRotationY += 0.0025
+        }
+
+        // Float particles
+        const positions = particleGeometry.attributes.position.array as Float32Array
+        for (let i = 0; i < particleCount; i++) {
+          positions[i * 3 + 1] += 0.0025
+          if (positions[i * 3 + 1] > 3.5) {
+            positions[i * 3 + 1] = -2.5
+          }
+        }
+        particleGeometry.attributes.position.needsUpdate = true
+        particleSystem.rotation.y = elapsedTime * 0.04
+
+        // Light pulsate
+        backGlow.intensity = 2.2 + Math.sin(elapsedTime * 1.8) * 0.35
       }
 
       // Smooth lerp interpolation for rotation
       bottleGroup.rotation.y += (targetRotationY - bottleGroup.rotation.y) * 0.06
       bottleGroup.rotation.x += (targetRotationX - bottleGroup.rotation.x) * 0.06
-
-      // Float particles
-      const positions = particleGeometry.attributes.position.array as Float32Array
-      for (let i = 0; i < particleCount; i++) {
-        positions[i * 3 + 1] += 0.003
-        if (positions[i * 3 + 1] > 3.5) {
-          positions[i * 3 + 1] = -2.5
-        }
-      }
-      particleGeometry.attributes.position.needsUpdate = true
-      particleSystem.rotation.y = elapsedTime * 0.05
-
-      // Light pulsate
-      backGlow.intensity = 2.2 + Math.sin(elapsedTime * 2) * 0.4
 
       renderer.render(scene, camera)
     }
@@ -439,18 +443,16 @@ export function Perfume3DCanvas({
   return (
     <div
       ref={mountRef}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="relative w-full h-[420px] sm:h-[480px] lg:h-[580px] cursor-grab active:cursor-grabbing select-none"
+      className="relative w-full h-[380px] sm:h-[450px] lg:h-[500px] cursor-grab active:cursor-grabbing select-none"
     >
       {/* Interactive Helper Badge */}
       <div
-        className={`absolute bottom-3 right-3 sm:bottom-6 sm:right-6 z-20 px-3 py-1.5 rounded-full bg-white/70 dark:bg-black/50 backdrop-blur-md border border-white/40 dark:border-white/10 text-[10px] uppercase tracking-widest text-[var(--text)] transition-opacity duration-300 pointer-events-none flex items-center gap-1.5 shadow-xs ${
-          isInteracting ? 'opacity-0' : 'opacity-85'
+        className={`absolute bottom-3 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:bottom-5 sm:right-5 z-20 px-3.5 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-[var(--border)] text-[10px] uppercase tracking-[0.2em] text-[#231008] font-medium transition-opacity duration-300 pointer-events-none flex items-center gap-2 shadow-xs whitespace-nowrap ${
+          isInteracting ? 'opacity-0' : 'opacity-90'
         }`}
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
-        <span>Drag to rotate 3D bottle</span>
+        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" aria-hidden="true" />
+        <span>Drag to rotate 3D flacon</span>
       </div>
     </div>
   )
